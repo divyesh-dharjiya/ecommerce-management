@@ -12,6 +12,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   /** Provide to make the column sortable. */
   sortValue?: (row: T) => string | number;
+  /** Label shown above the value when rows stack into cards on phones. Defaults to `header` when it is a string. */
+  label?: string;
   align?: "left" | "right";
   className?: string;
 }
@@ -84,6 +86,10 @@ export function DataTable<T>({
   const liveIds = new Set(rows.map(getRowId));
   const selectedIds = [...selected].filter((id) => liveIds.has(id));
 
+  // On phones each row becomes a card (styles in globals.css): the first column is its title,
+  // labelled columns sit in a two-column grid and unlabelled ones (row actions) span the width.
+  const labelOf = (c: Column<T>) => c.label ?? (typeof c.header === "string" ? c.header : undefined);
+
   const toggleSort = (id: string) =>
     setSort((s) => (s?.id === id ? { id, dir: s.dir === 1 ? -1 : 1 } : { id, dir: 1 }));
 
@@ -98,11 +104,11 @@ export function DataTable<T>({
     // `relative` keeps absolutely-positioned descendants (e.g. sr-only labels) inside the
     // scroll container; otherwise they escape it and widen the whole page on mobile.
     <div className="relative overflow-x-auto">
-      <table className="w-full text-sm" style={{ minWidth }}>
+      <table className="stack-table w-full text-sm" style={{ minWidth }}>
         <thead>
           <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
             {selectable && (
-              <th className="w-12 px-4 py-3">
+              <th data-select="" className="w-12 px-4 py-3">
                 <input
                   type="checkbox"
                   checked={allOnPage}
@@ -119,6 +125,7 @@ export function DataTable<T>({
                   key={c.id}
                   scope="col"
                   aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
+                  data-sortable={c.sortValue ? "" : undefined}
                   className={cn(
                     "px-3 py-3 font-medium first:pl-5 last:pr-5",
                     c.align === "right" && "text-right",
@@ -152,6 +159,7 @@ export function DataTable<T>({
           {pageRows.length === 0 && (
             <tr>
               <td
+                data-empty=""
                 colSpan={columns.length + (selectable ? 1 : 0)}
                 className="px-4 py-16 text-center text-muted-foreground"
               >
@@ -174,7 +182,7 @@ export function DataTable<T>({
                 )}
               >
                 {selectable && (
-                  <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  <td data-select="" className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -184,9 +192,11 @@ export function DataTable<T>({
                     />
                   </td>
                 )}
-                {columns.map((c) => (
+                {columns.map((c, i) => (
                   <td
                     key={c.id}
+                    data-primary={i === 0 ? "" : undefined}
+                    data-label={i === 0 ? undefined : labelOf(c)}
                     className={cn("px-3 py-3 first:pl-5 last:pr-5", c.align === "right" && "text-right", c.className)}
                   >
                     {c.cell(row)}

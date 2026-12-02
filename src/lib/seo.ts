@@ -6,7 +6,15 @@ import type { Category, Product } from "@/types";
  * SEO helpers: one place that builds page metadata (canonical, Open Graph,
  * Twitter) and schema.org structured data, so every route is consistent.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** Live deployment; used when no site URL is configured so canonical URLs never point at localhost. */
+const PRODUCTION_URL = "https://ecommerce-management-three.vercel.app";
+
+// Order: an explicit NEXT_PUBLIC_SITE_URL, then the production domain Vercel exposes at build
+// time (follows a custom domain automatically), then the known live URL.
+const vercelProductionHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelProductionHost ? `https://${vercelProductionHost}` : PRODUCTION_URL)
+).replace(/\/$/, "");
 
 export const absoluteUrl = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 

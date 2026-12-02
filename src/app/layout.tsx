@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   authors: [{ name: siteConfig.fullName }],
   creator: siteConfig.fullName,
   formatDetection: { telephone: false, email: false, address: false },
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: siteConfig.fullName,

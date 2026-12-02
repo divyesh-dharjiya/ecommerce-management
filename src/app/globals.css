@@ -285,3 +285,75 @@
     display: none !important;
   }
 }
+
+/* Data tables reflow into stacked cards on phones (markup in components/ui/data-table.tsx):
+   the header row becomes a strip of sort / select-all controls, and each row a card whose
+   first cell is the title and whose labelled cells sit in a two-column grid. */
+@media (max-width: 767.98px) {
+  .stack-table {
+    min-width: 0 !important;
+  }
+  .stack-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .stack-table thead th {
+    display: none;
+    width: auto;
+    padding: 0;
+  }
+  .stack-table thead th[data-sortable],
+  .stack-table thead th[data-select] {
+    display: block;
+  }
+  .stack-table thead:not(:has(th[data-sortable], th[data-select])) {
+    display: none;
+  }
+  .stack-table tbody {
+    display: block;
+  }
+  .stack-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+  }
+  .stack-table tbody tr:has(> td[data-select]) {
+    padding-left: 3.25rem;
+  }
+  .stack-table tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .stack-table tbody td[data-primary],
+  .stack-table tbody td[data-empty],
+  .stack-table tbody td:not([data-label], [data-select]) {
+    grid-column: 1 / -1;
+  }
+  .stack-table tbody td[data-select] {
+    position: absolute;
+    left: 1.25rem;
+    top: 1.125rem;
+  }
+  .stack-table tbody td[data-empty] {
+    padding: 3rem 1rem;
+    text-align: center;
+  }
+  .stack-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+}

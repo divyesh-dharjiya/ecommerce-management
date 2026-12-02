@@ -12,7 +12,7 @@ A Next.js 16 e-commerce storefront and admin dashboard. It ships with a 250-prod
 
 ```bash
 npm install
-cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL for production
+cp .env.example .env.local   # optional: NEXT_PUBLIC_SITE_URL for a custom domain
 npm run dev                  # http://localhost:3000
 ```
 
@@ -122,7 +122,7 @@ src/
 
 ### SEO
 
-- **Metadata:** `buildMetadata()` (`lib/seo.ts`) gives every route a canonical URL, Open Graph and Twitter cards. Set `NEXT_PUBLIC_SITE_URL` in production.
+- **Metadata:** `buildMetadata()` (`lib/seo.ts`) gives every route a canonical URL, Open Graph and Twitter cards. Set `NEXT_PUBLIC_SITE_URL` for a custom domain; otherwise the Vercel production domain is used.
 - **Structured data (JSON-LD):** Organization and WebSite with a search box, Product with offers, ratings and reviews, BreadcrumbList, and ItemList on listing pages.
 - **Generated share images:** for the site, each of the 250 products (photo, price, rating) and each category, plus the app icons and the web manifest.
 - **Crawlable listings:** listing pages render real results on the server and use link-based pagination. Filtered URLs are `noindex` with a clean canonical. Personal pages (cart, checkout, orders, wishlist, admin) are `noindex` and blocked in `robots.txt`.
